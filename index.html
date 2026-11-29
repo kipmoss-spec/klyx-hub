@@ -5,12 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b09">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <title>KLYX HUB | Seamless Experience</title>
 <meta name="description" content="Welcome to KLYX HUB. Discover and download applications with a seamless experience.">
+
 <style>
 :root {
   --bg: #080b09;
@@ -29,6 +31,8 @@ body {
   color: var(--light);
   font-family: Arial, sans-serif;
 }
+
+body.menu-open { overflow: hidden; }
 
 header {
   display: flex;
@@ -58,6 +62,7 @@ header {
   place-items: center;
   font-size: 25px;
   font-weight: bold;
+  overflow: hidden;
 }
 
 .brand-name {
@@ -68,27 +73,93 @@ header {
 
 .brand-name span { color: var(--gold); }
 
-nav a {
+/* HAMBURGER NAVIGATION */
+.menu-toggle {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #334239;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 21px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  z-index: 20;
+}
+
+.menu-backdrop[hidden] { display: none; }
+
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(320px, 85vw);
+  height: 100vh;
+  height: 100dvh;
+  padding: 25px 20px;
+  background: #121915;
+  border-left: 1px solid #334239;
+  z-index: 40;
+  transform: translateX(100%);
+  transition: transform .25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.menu-panel.open { transform: translateX(0); }
+
+.menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.menu-close {
+  background: transparent;
+  border: 0;
+  color: var(--light);
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border-radius: 9px;
   color: var(--light);
   text-decoration: none;
-  margin-left: 20px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
-.profile-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.menu-panel a:hover {
+  background: #203126;
+  color: var(--gold);
 }
 
-.profile-link img {
-  width: 27px;
-  height: 27px;
-  object-fit: contain;
-  border-radius: 7px;
-  vertical-align: middle;
-}
-
+/* HERO */
 .hero {
   padding: 75px 7% 65px;
   text-align: center;
@@ -128,6 +199,7 @@ nav a {
   font-weight: bold;
 }
 
+/* APP CATALOGUE */
 .catalogue {
   padding: 35px 7% 75px;
   max-width: 1100px;
@@ -188,6 +260,7 @@ nav a {
   margin-bottom: 17px;
   overflow: hidden;
 }
+
 .app-icon img {
   width: 60px;
   height: 60px;
@@ -196,7 +269,13 @@ nav a {
   object-fit: contain;
   display: block;
 }
+
 .app-card h3 { margin: 0 0 9px; }
+
+.app-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
 
 .app-card p {
   color: var(--muted);
@@ -209,23 +288,6 @@ nav a {
   color: var(--gold);
   font-size: 12px;
   margin: 14px 0;
-}
-
-.download {
-  display: block;
-  text-align: center;
-  padding: 12px;
-  background: var(--green);
-  color: white;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.download.disabled {
-  background: #29332d;
-  color: #a5afa7;
-  cursor: default;
 }
 
 .status {
@@ -243,6 +305,63 @@ nav a {
   background: #3b321a;
 }
 
+.download {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  background: var(--green);
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.download.disabled {
+  background: #29332d;
+  color: #a5afa7;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* LIBRARY BUTTON */
+.save-button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid #52634f;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.save-button:hover {
+  background: #203126;
+}
+
+.save-button.saved {
+  background: #203126;
+  border-color: var(--green);
+  color: #7fdda9;
+}
+
+.save-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.library-message {
+  min-height: 16px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
 footer {
   text-align: center;
   padding: 28px 15px;
@@ -256,105 +375,6 @@ footer strong { color: var(--gold); }
 
 @media(max-width: 550px) {
   header { padding: 13px 5%; }
-  nav a {
-  margin-left: 8px;
-  font-size: 12px;
-}
-
-/* HAMBURGER NAVIGATION */
-.menu-toggle {
-  width: 43px;
-  height: 43px;
-  border: 1px solid #334239;
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--gold);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
-}
-
-.menu-toggle span {
-  width: 21px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 2px;
-}
-
-.menu-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.65);
-  z-index: 20;
-}
-
-.menu-panel {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: min(320px, 85vw);
-  height: 100vh;
-  height: 100dvh;
-  padding: 25px 20px;
-  background: #121915;
-  border-left: 1px solid #334239;
-  z-index: 40;
-  transform: translateX(100%);
-  transition: transform .25s ease;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.menu-panel.open {
-  transform: translateX(0);
-}
-
-.menu-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  color: var(--gold);
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.menu-close {
-  background: transparent;
-  border: 0;
-  color: var(--light);
-  font-size: 27px;
-  cursor: pointer;
-}
-
-.menu-panel a {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 14px;
-  border-radius: 9px;
-  color: var(--light);
-  text-decoration: none;
-  font-size: 15px;
-}
-
-.menu-panel a:hover {
-  background: #203126;
-  color: var(--gold);
-}
-
-body.menu-open {
-  overflow: hidden;
-          }
-  
-.profile-link img {
-  width: 23px;
-  height: 23px;
-}
   .brand-name { font-size: 19px; }
   .hero { padding: 60px 6%; }
   .catalogue { padding: 30px 5% 55px; }
@@ -364,7 +384,6 @@ body.menu-open {
 </head>
 
 <body>
-
 
 <header>
   <div class="brand">
@@ -400,19 +419,16 @@ body.menu-open {
   <a href="profile.html">♙ <span>Profile</span></a>
   <a href="settings.html">⚙ <span>Settings</span></a>
 </nav>
-  
-  
-</header>
 
 <section class="hero" id="home">
-<div class="hero-tag">WELCOME TO KLYX HUB</div>
-<h1>Seamless<br><span>Experience.</span></h1>
-    <p>
-  Welcome to KLYX HUB.
-  Discover new applications, explore their features
-  and enjoy a seamless downloading experience.
-    </p>
-<a class="hero-button" href="#apps">Explore Apps ↓</a>
+  <div class="hero-tag">WELCOME TO KLYX HUB</div>
+  <h1>Seamless<br><span>Experience.</span></h1>
+  <p>
+    Welcome to KLYX HUB.
+    Discover new applications, explore their features
+    and enjoy a seamless downloading experience.
+  </p>
+  <a class="hero-button" href="#apps">Explore Apps ↓</a>
 </section>
 
 <main class="catalogue" id="apps">
@@ -429,61 +445,95 @@ body.menu-open {
 
   <div class="apps" id="appList">
 
-    <article class="app-card" data-name="songs worship praise music">
+    <article class="app-card" data-name="songs worship praise music"
+      data-app-id="songs-of-worship-and-praise">
+
       <div class="app-icon">
-  <img src="worship-icon.jpg" alt="Songs Of Worship & Praise app icon">
+        <img src="worship-icon.jpg"
+          alt="Songs Of Worship & Praise app icon">
       </div>
+
       <span class="status">Available</span>
+
       <h3>
-  <a href="apps/songs-of-worship-and-praise.html"
-     style="color: inherit; text-decoration: none;">
-    Songs Of Worship & Praise
-  </a>
+        <a href="apps/songs-of-worship-and-praise.html">
+          Songs Of Worship &amp; Praise
+        </a>
       </h3>
+
       <p>
         A collection of worship songs designed
         to accompany you wherever you go.
-      
-</p>
+      </p>
+
       <div class="version">Latest release: V1.2.9</div>
-<a class="download"
-   href="https://github.com/kipmoss-spec/hymns-of-praise/releases/download/v1.2.9/Hymns.Of.Praise.v1.2.9.apk">
-  Download V1.2.9 APK
-</a>
-      
+
+      <a class="download"
+        target="_blank"
+        rel="noopener"
+        data-download-app="songs-of-worship-and-praise"
+        href="https://github.com/kipmoss-spec/hymns-of-praise/releases/download/v1.2.9/Hymns.Of.Praise.v1.2.9.apk">
+        Download V1.2.9 APK
+      </a>
+
+      <button class="save-button" data-save-app="songs-of-worship-and-praise">
+        ♡ Save to My Library
+      </button>
+      <div class="library-message" id="message-songs-of-worship-and-praise"></div>
     </article>
 
-    <article class="app-card" data-name="notiva offline music player">
+    <article class="app-card" data-name="notiva offline music player"
+      data-app-id="notiva">
+
       <div class="app-icon">
-  <img src="notiva-icon.png" alt="NØTIVA app icon">
+        <img src="notiva-icon.png" alt="NØTIVA app icon">
       </div>
+
       <span class="status soon">Coming soon</span>
+
       <h3>
-  <a href="apps/notiva.html"
-     style="color: inherit; text-decoration: none;">
-    NØTIVA
-  </a>
+        <a href="apps/notiva.html">NØTIVA</a>
       </h3>
+
       <p>
         Your offline music player.
         Your music, your experience.
       </p>
+
       <div class="version">Coming soon</div>
-      <a class="download disabled"
-         aria-disabled="true">
+
+      <a class="download disabled" aria-disabled="true">
         Coming soon
       </a>
+
+      <button class="save-button" data-save-app="notiva">
+        ♡ Save to My Library
+      </button>
+      <div class="library-message" id="message-notiva"></div>
     </article>
 
   </div>
 </main>
+
 <footer>
   <strong>KLYX HUB</strong><br>
   Seamless Experience<br>
   © 2026 KLYX HUB. All rights reserved.
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+/* EXISTING KLYX SUPABASE PROJECT */
+const SUPABASE_URL = "https://kgqojnwfuqqvfkqkswri.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AslZ3DDcQqjNlY7AFyJKPg_sX6f8DQt";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* APP SEARCH */
 const search = document.getElementById("appSearch");
 const cards = document.querySelectorAll(".app-card");
 
@@ -495,8 +545,8 @@ search.addEventListener("input", function() {
     card.style.display = name.includes(term) ? "" : "none";
   });
 });
-</script>
-<script>
+
+/* HAMBURGER MENU */
 const menuToggle = document.getElementById("menuToggle");
 const menuPanel = document.getElementById("siteMenu");
 const menuBackdrop = document.getElementById("menuBackdrop");
@@ -523,7 +573,146 @@ menuBackdrop.addEventListener("click", closeMenu);
 document.addEventListener("keydown", function(event) {
   if (event.key === "Escape") closeMenu();
 });
-  </script>
+
+/* LIBRARY FUNCTIONS */
+let currentUser = null;
+let savedAppIds = new Set();
+
+function showLibraryMessage(appId, message) {
+  const element = document.getElementById("message-" + appId);
+  if (element) element.textContent = message;
+}
+
+function updateSaveButtons() {
+  document.querySelectorAll("[data-save-app]").forEach(button => {
+    const appId = button.dataset.saveApp;
+    const isSaved = savedAppIds.has(appId);
+
+    button.classList.toggle("saved", isSaved);
+    button.textContent = isSaved
+      ? "✓ Saved to My Library"
+      : "♡ Save to My Library";
+  });
+}
+
+async function loadSavedApps() {
+  if (!currentUser) {
+    savedAppIds.clear();
+    updateSaveButtons();
+    return;
+  }
+
+  const { data, error } = await client
+    .from("saved_apps")
+    .select("app_id")
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    console.error("Could not load saved apps:", error.message);
+    return;
+  }
+
+  savedAppIds = new Set((data || []).map(item => item.app_id));
+  updateSaveButtons();
+}
+
+async function handleSave(button) {
+  const appId = button.dataset.saveApp;
+
+  if (!currentUser) {
+    alert("Please log in or create a KLYX HUB account to save apps.");
+    window.location.href = "profile.html";
+    return;
+  }
+
+  button.disabled = true;
+  showLibraryMessage(appId, "Updating your library...");
+
+  if (savedAppIds.has(appId)) {
+    const { error } = await client
+      .from("saved_apps")
+      .delete()
+      .eq("user_id", currentUser.id)
+      .eq("app_id", appId);
+
+    if (error) {
+      showLibraryMessage(appId, "Unable to remove app. Please try again.");
+      console.error(error.message);
+    } else {
+      savedAppIds.delete(appId);
+      showLibraryMessage(appId, "Removed from your library.");
+    }
+  } else {
+    const { error } = await client
+      .from("saved_apps")
+      .insert({
+        user_id: currentUser.id,
+        app_id: appId
+      });
+
+    if (error) {
+      showLibraryMessage(appId, "Unable to save app. Please try again.");
+      console.error(error.message);
+    } else {
+      savedAppIds.add(appId);
+      showLibraryMessage(appId, "App saved successfully!");
+    }
+  }
+
+  updateSaveButtons();
+  button.disabled = false;
+}
+
+document.querySelectorAll("[data-save-app]").forEach(button => {
+  button.addEventListener("click", () => handleSave(button));
+});
+
+/* DOWNLOAD HISTORY
+   Records a download click for signed-in users.
+   The APK opens in a separate tab so this page can finish recording it.
+*/
+document.querySelectorAll("[data-download-app]").forEach(link => {
+  link.addEventListener("click", async function() {
+    if (!currentUser) return;
+
+    const appId = this.dataset.downloadApp;
+
+    const { error } = await client
+      .from("download_history")
+      .insert({
+        user_id: currentUser.id,
+        app_id: appId
+      });
+
+    if (error) {
+      console.error("Download history could not be recorded:", error.message);
+    }
+  });
+});
+
+/* ACCOUNT SESSION */
+async function initialiseLibrary() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    console.error("Session check failed:", error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+  await loadSavedApps();
+}
+
+client.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+
+  if (event !== "INITIAL_SESSION") {
+    setTimeout(loadSavedApps, 0);
+  }
+});
+
+initialiseLibrary();
+</script>
+
 </body>
-    </html>
-    
+</html>
