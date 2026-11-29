@@ -261,6 +261,96 @@ footer strong { color: var(--gold); }
   font-size: 12px;
 }
 
+/* HAMBURGER NAVIGATION */
+.menu-toggle {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #334239;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 21px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  z-index: 20;
+}
+
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(320px, 85vw);
+  height: 100vh;
+  height: 100dvh;
+  padding: 25px 20px;
+  background: #121915;
+  border-left: 1px solid #334239;
+  z-index: 40;
+  transform: translateX(100%);
+  transition: transform .25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.menu-panel.open {
+  transform: translateX(0);
+}
+
+.menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.menu-close {
+  background: transparent;
+  border: 0;
+  color: var(--light);
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border-radius: 9px;
+  color: var(--light);
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.menu-panel a:hover {
+  background: #203126;
+  color: var(--gold);
+}
+
+body.menu-open {
+  overflow: hidden;
+          }
+  
 .profile-link img {
   width: 23px;
   height: 23px;
@@ -275,23 +365,42 @@ footer strong { color: var(--gold); }
 
 <body>
 
+
 <header>
   <div class="brand">
-<div class="logo">
-  <img src="klyx-icon.png" alt="KLYX" style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
-</div>
-<div class="brand-name">KLYX <span>HUB</span></div>
+    <div class="logo">
+      <img src="klyx-icon.png" alt="KLYX"
+        style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
+    </div>
+    <div class="brand-name">KLYX <span>HUB</span></div>
   </div>
 
-  
-<nav>
-  <a href="#home">Home</a>
-  <a href="#apps">Explore Apps</a>
-<a href="profile.html" class="profile-link">
-  <img src="klyx-icon.png" alt="KLYX Profile">
-  Profile
-</a>
+  <button class="menu-toggle" id="menuToggle"
+    aria-label="Open navigation menu"
+    aria-expanded="false"
+    aria-controls="siteMenu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</header>
+
+<div class="menu-backdrop" id="menuBackdrop" hidden></div>
+
+<nav class="menu-panel" id="siteMenu" aria-label="Main navigation">
+  <div class="menu-heading">
+    <span>Explore KLYX HUB</span>
+    <button class="menu-close" id="menuClose"
+      aria-label="Close navigation menu">×</button>
+  </div>
+
+  <a href="index.html">⌂ <span>Home</span></a>
+  <a href="explore.html">⌕ <span>Explore Apps</span></a>
+  <a href="library.html">▣ <span>My Library</span></a>
+  <a href="profile.html">♙ <span>Profile</span></a>
+  <a href="settings.html">⚙ <span>Settings</span></a>
 </nav>
+  
   
 </header>
 
@@ -387,7 +496,34 @@ search.addEventListener("input", function() {
   });
 });
 </script>
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const menuPanel = document.getElementById("siteMenu");
+const menuBackdrop = document.getElementById("menuBackdrop");
+const menuClose = document.getElementById("menuClose");
 
+function openMenu() {
+  menuPanel.classList.add("open");
+  menuBackdrop.hidden = false;
+  menuToggle.setAttribute("aria-expanded", "true");
+  document.body.classList.add("menu-open");
+}
+
+function closeMenu() {
+  menuPanel.classList.remove("open");
+  menuBackdrop.hidden = true;
+  menuToggle.setAttribute("aria-expanded", "false");
+  document.body.classList.remove("menu-open");
+}
+
+menuToggle.addEventListener("click", openMenu);
+menuClose.addEventListener("click", closeMenu);
+menuBackdrop.addEventListener("click", closeMenu);
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") closeMenu();
+});
+  </script>
 </body>
     </html>
     
