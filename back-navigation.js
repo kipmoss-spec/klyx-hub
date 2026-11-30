@@ -1,4 +1,3 @@
-
 (function () {
   "use strict";
 
@@ -12,8 +11,19 @@
 
   const EXIT_KEY = "klyx_exit_requested";
   const EXIT_COUNT = "klyx_exit_count";
+  const EXIT_TIME = "klyx_exit_started_at";
+
+  const EXIT_TIMEOUT = 12000;
+  const MAX_EXIT_STEPS = 100;
 
   let lastBackPress = 0;
+  let advancing = false;
+
+  function clearExit() {
+    sessionStorage.removeItem(EXIT_KEY);
+    sessionStorage.removeItem(EXIT_COUNT);
+    sessionStorage.removeItem(EXIT_TIME);
+  }
 
   function showExitMessage() {
     let toast = document.getElementById("klyx-exit-toast");
@@ -52,36 +62,44 @@
     }, 2200);
   }
 
-  function continueExit() {
-    if (sessionStorage.getItem(EXIT_KEY) !== "yes") {
+  function advanceExit() {
+    if (advancing) return;
+
+    const startedAt = Number(
+      sessionStorage.getItem(EXIT_TIME) || 0
+    );
+
+    if (
+      !startedAt ||
+      Date.now() - startedAt > EXIT_TIMEOUT
+    ) {
+      clearExit();
       return;
     }
 
-    let count = Number(sessionStorage.getItem(EXIT_COUNT) || 0);
+    advancing = true;
+
+    let count = Number(
+      sessionStorage.getItem(EXIT_COUNT) || 0
+    );
+
     count++;
+
+    if (count > MAX_EXIT_STEPS) {
+      clearExit();
+      return;
+    }
 
     sessionStorage.setItem(EXIT_COUNT, String(count));
 
-    if (count > 100) {
-      sessionStorage.removeItem(EXIT_KEY);
-      sessionStorage.removeItem(EXIT_COUNT);
-      return;
-    }
-
     setTimeout(function () {
       history.back();
-    }, 80);
+    }, 100);
   }
 
-  // Continue an exit sequence when a previous KLYX page
-  // is restored from Chrome's back-forward cache.
-  window.addEventListener("pageshow", function () {
-    continueExit();
-  });
-
-  // If the user is already exiting, keep moving backwards.
+  // If an exit sequence is already running, continue it.
   if (sessionStorage.getItem(EXIT_KEY) === "yes") {
-    continueExit();
+    advanceExit();
     return;
   }
 
@@ -94,9 +112,9 @@
 
   window.addEventListener("popstate", function () {
 
-    // Second Back press: leave all KLYX history entries.
+    // Continue the exit sequence without starting another one.
     if (sessionStorage.getItem(EXIT_KEY) === "yes") {
-      continueExit();
+      advanceExit();
       return;
     }
 
@@ -106,18 +124,20 @@
       return;
     }
 
-    // Homepage: first Back press displays the exit message.
+    // Homepage: first Back displays the exit message.
     const now = Date.now();
 
     if (lastBackPress && now - lastBackPress <= 2000) {
       sessionStorage.setItem(EXIT_KEY, "yes");
       sessionStorage.setItem(EXIT_COUNT, "0");
+      sessionStorage.setItem(EXIT_TIME, String(Date.now()));
 
-      history.back();
+      advanceExit();
       return;
     }
 
     lastBackPress = now;
+
     showExitMessage();
 
     history.pushState(
@@ -128,4 +148,3 @@
   });
 
 })();
-    
