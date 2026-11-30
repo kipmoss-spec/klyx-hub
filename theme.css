@@ -1,0 +1,123 @@
+
+/* =================================
+   KLYX HUB - SHARED THEME SYSTEM
+================================= */
+
+:root {
+  --bg: #080b09;
+  --surface: #121915;
+  --surface-secondary: #18231c;
+  --gold: #d4af37;
+  --green: #087f45;
+  --light: #f4f4ed;
+  --muted: #a2aaa4;
+  --border: #26342b;
+  --input-bg: #080b09;
+  --shadow: rgba(0, 0, 0, .25);
+}
+
+body.light {
+  --bg: #f4f4ed;
+  --surface: #ffffff;
+  --surface-secondary: #e9eee9;
+  --gold: #a47d12;
+  --green: #087f45;
+  --light: #172019;
+  --muted: #626b64;
+  --border: #d5ded5;
+  --input-bg: #ffffff;
+  --shadow: rgba(0, 0, 0, .08);
+}
+
+/* GLOBAL */
+body {
+  background: var(--bg);
+  color: var(--light);
+  transition: background .2s ease, color .2s ease;
+}
+
+header,
+footer,
+.settings-card,
+.app-card,
+.menu-panel,
+.card,
+.profile-card,
+.library-card,
+.setting,
+section {
+  transition:
+    background .2s ease,
+    color .2s ease,
+    border-color .2s ease;
+}
+
+/* SURFACES */
+.settings-card,
+.app-card,
+.card,
+.profile-card,
+.library-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* TEXT */
+p,
+small,
+.subtitle,
+.muted {
+  color: var(--muted);
+}
+
+/* LINKS */
+a {
+  transition: color .2s ease;
+}
+
+/* INPUTS */
+input,
+select,
+textarea {
+  background: var(--input-bg);
+  color: var(--light);
+  border-color: var(--border);
+}
+
+/* NAVIGATION */
+header,
+footer {
+  border-color: var(--border);
+}
+
+/* HAMBURGER MENU */
+.menu-panel {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.menu-panel a {
+  color: var(--light);
+}
+
+.menu-panel a:hover {
+  background: var(--surface-secondary);
+  color: var(--gold);
+}
+
+/* BUTTONS */
+button {
+  transition: background .2s ease, color .2s ease;
+}
+
+/* LIGHT THEME ADJUSTMENTS */
+body.light .menu-backdrop {
+  background: rgba(0, 0, 0, .35);
+}
+
+body.light .app-card,
+body.light .settings-card,
+body.light .profile-card,
+body.light .library-card {
+  box-shadow: 0 4px 16px var(--shadow);
+}
