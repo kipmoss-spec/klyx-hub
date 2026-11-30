@@ -497,9 +497,13 @@ async function loadLibrary() {
     .order("created_at", { ascending: false });
 
   if (savedResult.error) {
-    console.error(savedResult.error.message);
-    showError("Unable to load saved apps. Please refresh the page.");
-    return;
+  console.error("Saved apps error:", savedResult.error);
+
+  showError(
+    "Saved Apps Error: " + savedResult.error.message
+  );
+
+  return;
   }
 
   const downloadsResult = await client
