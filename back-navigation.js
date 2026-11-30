@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -6,8 +7,8 @@
   const homeUrl = new URL("index.html", siteRoot);
 
   const isHome =
-    window.location.pathname === homeUrl.pathname ||
-    window.location.pathname === siteRoot.pathname;
+    location.pathname === homeUrl.pathname ||
+    location.pathname === siteRoot.pathname;
 
   const EXIT_KEY = "klyx_exit_requested";
   const EXIT_COUNT = "klyx_exit_count";
@@ -56,7 +57,6 @@
     toast.textContent = "Press back again to exit KLYX HUB.";
 
     clearTimeout(toast.hideTimer);
-
     toast.hideTimer = setTimeout(function () {
       toast.remove();
     }, 2200);
@@ -65,24 +65,14 @@
   function advanceExit() {
     if (advancing) return;
 
-    const startedAt = Number(
-      sessionStorage.getItem(EXIT_TIME) || 0
-    );
+    const started = Number(sessionStorage.getItem(EXIT_TIME) || 0);
 
-    if (
-      !startedAt ||
-      Date.now() - startedAt > EXIT_TIMEOUT
-    ) {
+    if (!started || Date.now() - started > EXIT_TIMEOUT) {
       clearExit();
       return;
     }
 
-    advancing = true;
-
-    let count = Number(
-      sessionStorage.getItem(EXIT_COUNT) || 0
-    );
-
+    let count = Number(sessionStorage.getItem(EXIT_COUNT) || 0);
     count++;
 
     if (count > MAX_EXIT_STEPS) {
@@ -91,59 +81,67 @@
     }
 
     sessionStorage.setItem(EXIT_COUNT, String(count));
+    advancing = true;
 
     setTimeout(function () {
       history.back();
     }, 100);
   }
 
-  // If an exit sequence is already running, continue it.
+  // Continue an active exit sequence.
   if (sessionStorage.getItem(EXIT_KEY) === "yes") {
     advanceExit();
     return;
   }
 
-  // Add a controlled history entry for Android Back.
+  // Install the Back guard.
   history.pushState(
     { klyxNavigationGuard: true },
     "",
-    window.location.href
+    location.href
   );
 
-  window.addEventListener("popstate", function () {
+  window.addEventListener("popstate", function (event) {
 
-    // Continue the exit sequence without starting another one.
+    // An active exit sequence must keep moving backwards.
     if (sessionStorage.getItem(EXIT_KEY) === "yes") {
       advanceExit();
       return;
     }
 
-    // Internal pages always return to the homepage.
+    // Internal pages return directly to the homepage.
     if (!isHome) {
-      window.location.replace(homeUrl.href);
+      location.replace(homeUrl.href);
       return;
     }
 
-    // Homepage: first Back displays the exit message.
+    // Ignore navigation caused by hash changes such as #apps.
+    if (location.hash) {
+      history.pushState(
+        { klyxNavigationGuard: true },
+        "",
+        location.href
+      );
+      return;
+    }
+
     const now = Date.now();
 
     if (lastBackPress && now - lastBackPress <= 2000) {
       sessionStorage.setItem(EXIT_KEY, "yes");
       sessionStorage.setItem(EXIT_COUNT, "0");
-      sessionStorage.setItem(EXIT_TIME, String(Date.now()));
-
+      sessionStorage.setItem(EXIT_TIME, String(now));
       advanceExit();
       return;
     }
 
     lastBackPress = now;
-
     showExitMessage();
 
     history.pushState(
       { klyxNavigationGuard: true },
       "",
-      window.location.href
+      location.href
     );
   });
 
