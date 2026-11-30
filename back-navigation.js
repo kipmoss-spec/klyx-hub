@@ -10,21 +10,35 @@
     location.pathname === homeUrl.pathname ||
     location.pathname === siteRoot.pathname;
 
-  const EXIT_KEY = "klyx_exit_requested";
-  const EXIT_COUNT = "klyx_exit_count";
-  const EXIT_TIME = "klyx_exit_started_at";
-
-  const EXIT_TIMEOUT = 12000;
-  const MAX_EXIT_STEPS = 100;
+  const EXTERNAL_URL_KEY = "klyx_external_return_url";
 
   let lastBackPress = 0;
-  let advancing = false;
 
-  function clearExit() {
-    sessionStorage.removeItem(EXIT_KEY);
-    sessionStorage.removeItem(EXIT_COUNT);
-    sessionStorage.removeItem(EXIT_TIME);
+  // Remember the external page from which KLYX HUB was opened.
+  // Keep it while navigating between KLYX pages.
+  if (!sessionStorage.getItem(EXTERNAL_URL_KEY)) {
+    try {
+      const referrer = document.referrer;
+
+      if (referrer) {
+        const referrerUrl = new URL(referrer);
+
+        if (referrerUrl.origin !== location.origin) {
+          sessionStorage.setItem(
+            EXTERNAL_URL_KEY,
+            referrerUrl.href
+          );
+        }
+      }
+    } catch (error) {
+      console.warn("Could not read the previous page.", error);
+    }
   }
+
+  // Clear flags left by the older navigation scripts.
+  sessionStorage.removeItem("klyx_exit_requested");
+  sessionStorage.removeItem("klyx_exit_count");
+  sessionStorage.removeItem("klyx_exit_started_at");
 
   function showExitMessage() {
     let toast = document.getElementById("klyx-exit-toast");
@@ -57,92 +71,95 @@
     toast.textContent = "Press back again to exit KLYX HUB.";
 
     clearTimeout(toast.hideTimer);
+
     toast.hideTimer = setTimeout(function () {
       toast.remove();
     }, 2200);
   }
 
-  function advanceExit() {
-    if (advancing) return;
+  function returnToPreviousWebsite() {
+    const externalUrl = sessionStorage.getItem(EXTERNAL_URL_KEY);
 
-    const started = Number(sessionStorage.getItem(EXIT_TIME) || 0);
-
-    if (!started || Date.now() - started > EXIT_TIMEOUT) {
-      clearExit();
+    if (externalUrl) {
+      location.replace(externalUrl);
       return;
     }
 
-    let count = Number(sessionStorage.getItem(EXIT_COUNT) || 0);
-    count++;
-
-    if (count > MAX_EXIT_STEPS) {
-      clearExit();
-      return;
-    }
-
-    sessionStorage.setItem(EXIT_COUNT, String(count));
-    advancing = true;
-
-    setTimeout(function () {
-      history.back();
-    }, 100);
+    // Fallback when KLYX HUB was opened without an external referrer.
+    history.back();
   }
 
-  // Continue an active exit sequence.
-  if (sessionStorage.getItem(EXIT_KEY) === "yes") {
-    advanceExit();
+  if (!isHome) {
+    // Internal pages use one guard.
+    history.pushState(
+      { klyxNavigationGuard: "internal" },
+      "",
+      location.href
+    );
+
+    window.addEventListener("popstate", function () {
+      location.replace(homeUrl.href);
+    });
+
     return;
   }
 
-  // Install the Back guard.
+  // Homepage uses two history guards.
+  // The second guard lets hash navigation be backed out of
+  // without triggering the exit message.
   history.pushState(
-    { klyxNavigationGuard: true },
+    { klyxNavigationGuard: "home-first" },
+    "",
+    location.href
+  );
+
+  history.pushState(
+    { klyxNavigationGuard: "home-second" },
     "",
     location.href
   );
 
   window.addEventListener("popstate", function (event) {
-
-    // An active exit sequence must keep moving backwards.
-    if (sessionStorage.getItem(EXIT_KEY) === "yes") {
-      advanceExit();
+    // Back from #apps or another hash entry.
+    // This is normal navigation, not an exit attempt.
+    if (
+      event.state &&
+      event.state.klyxNavigationGuard === "home-second"
+    ) {
       return;
     }
 
-    // Internal pages return directly to the homepage.
-    if (!isHome) {
-      location.replace(homeUrl.href);
-      return;
-    }
+    // First Back press on the homepage.
+    if (
+      event.state &&
+      event.state.klyxNavigationGuard === "home-first"
+    ) {
+      const now = Date.now();
 
-    // Ignore navigation caused by hash changes such as #apps.
-    if (location.hash) {
+      // Second Back within two seconds.
+      if (lastBackPress && now - lastBackPress <= 2000) {
+        returnToPreviousWebsite();
+        return;
+      }
+
+      lastBackPress = now;
+      showExitMessage();
+
+      // Restore the second guard so the next Back is detectable.
       history.pushState(
-        { klyxNavigationGuard: true },
+        { klyxNavigationGuard: "home-second" },
         "",
         location.href
       );
+
       return;
     }
 
-    const now = Date.now();
-
-    if (lastBackPress && now - lastBackPress <= 2000) {
-      sessionStorage.setItem(EXIT_KEY, "yes");
-      sessionStorage.setItem(EXIT_COUNT, "0");
-      sessionStorage.setItem(EXIT_TIME, String(now));
-      advanceExit();
-      return;
-    }
-
-    lastBackPress = now;
-    showExitMessage();
-
+    // Any unexpected same-document history change is not an exit.
     history.pushState(
-      { klyxNavigationGuard: true },
+      { klyxNavigationGuard: "home-second" },
       "",
       location.href
     );
   });
-
 })();
