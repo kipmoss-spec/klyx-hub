@@ -212,26 +212,19 @@
 </footer>
   
 <script src="back-navigation.js"></script>
+
+<script src="theme.js"></script>
+
 <script>
   const themeSelect = document.getElementById("theme");
 
-  function applyTheme(theme) {
-    const light = theme === "light" ||
-      (theme === "system" &&
-       window.matchMedia("(prefers-color-scheme: light)").matches);
-
-    document.body.classList.toggle("light", light);
-  }
-
   const savedTheme = localStorage.getItem("klyx-theme") || "dark";
   themeSelect.value = savedTheme;
-  applyTheme(savedTheme);
 
-  themeSelect.addEventListener("change", () => {
-    localStorage.setItem("klyx-theme", themeSelect.value);
-    applyTheme(themeSelect.value);
+  themeSelect.addEventListener("change", function () {
+    localStorage.setItem("klyx-theme", this.value);
+    window.KLYXTheme.apply(this.value);
   });
 </script>
-
 </body>
 </html>
