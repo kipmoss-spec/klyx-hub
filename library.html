@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b09">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<title>My Library | KLYX HUB</title>
+
+<style>
+:root {
+  --bg: #080b09;
+  --surface: #121915;
+  --gold: #d4af37;
+  --green: #087f45;
+  --light: #f4f4ed;
+  --muted: #a2aaa4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--light);
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 6%;
+  border-bottom: 1px solid #26342b;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.brand span { color: var(--gold); }
+
+header a {
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+main {
+  max-width: 1000px;
+  margin: 45px auto;
+  padding: 20px;
+}
+
+.page-heading {
+  margin-bottom: 30px;
+}
+
+.page-heading h1 {
+  margin: 0 0 9px;
+  font-size: 32px;
+}
+
+.page-heading p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.account {
+  padding: 15px;
+  margin-bottom: 28px;
+  background: var(--surface);
+  border: 1px solid #26352c;
+  border-radius: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.account strong { color: var(--light); }
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 12px 18px;
+  border: 1px solid #334239;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.tab.active {
+  background: #203126;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.section-title {
+  margin: 0 0 18px;
+  font-size: 21px;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 17px;
+}
+
+.app-card {
+  background: var(--surface);
+  border: 1px solid #27382d;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.app-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.app-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 13px;
+  object-fit: contain;
+  background: #173e2a;
+}
+
+.app-name {
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.app-meta {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.app-description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 40px;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.action {
+  flex: 1;
+  text-align: center;
+  padding: 11px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1px solid #334239;
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.action.primary {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+.empty {
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px dashed #334239;
+  border-radius: 14px;
+  background: #101712;
+}
+
+.empty .symbol {
+  font-size: 38px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.empty h3 { margin: 0 0 10px; }
+
+.empty p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 auto 20px;
+  max-width: 430px;
+}
+
+.explore-button {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #101610;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.message {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 10px;
+  line-height: 1.6;
+}
+
+.error { color: #ff9292; }
+
+.hidden { display: none !important; }
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  border-top: 1px solid #26342b;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+footer strong { color: var(--gold); }
+
+@media(max-width: 550px) {
+  main { margin: 25px auto; padding: 17px; }
+  .page-heading h1 { font-size: 27px; }
+  .brand { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <img src="klyx-icon.png" alt="KLYX">
+    <div>KLYX <span>HUB</span></div>
+  </div>
+  <a href="index.html">← Home</a>
+</header>
+
+<main>
+
+  <section class="page-heading">
+    <h1>My Library</h1>
+    <p>Your saved applications and download history, together in one place.</p>
+  </section>
+
+  <div id="account" class="account hidden">
+    Signed in as <strong id="account-email"></strong>
+  </div>
+
+  <div id="loading" class="message">
+    Connecting to your KLYX Library...
+  </div>
+
+  <section id="logged-out" class="empty hidden">
+    <div class="symbol">♙</div>
+    <h3>Your Library Awaits</h3>
+    <p>Log in to access your saved applications and download history across your devices.</p>
+    <a class="explore-button" href="profile.html">Log In / Create Account</a>
+  </section>
+
+  <section id="library-content" class="hidden">
+
+    <div class="tabs">
+      <button class="tab active" id="saved-tab">
+        ♡ Saved Apps
+      </button>
+      <button class="tab" id="downloads-tab">
+        ↓ Download History
+      </button>
+    </div>
+
+    <section id="saved-section">
+      <h2 class="section-title">Saved Applications</h2>
+      <div id="saved-list" class="app-grid"></div>
+    </section>
+
+    <section id="downloads-section" class="hidden">
+      <h2 class="section-title">Download History</h2>
+      <div id="downloads-list" class="app-grid"></div>
+    </section>
+
+  </section>
+
+</main>
+
+<footer>
+  <strong>KLYX HUB</strong><br>
+  Seamless Experience<br>
+  © 2026 KLYX HUB. All rights reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://kgqojnwfuqqvfkqkswri.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AslZ3DDcQqjNlY7AFyJKPg_sX6f8DQt";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* KLYX APP DIRECTORY */
+const apps = {
+  "songs-of-worship-and-praise": {
+    name: "Songs Of Worship & Praise",
+    icon: "worship-icon.jpg",
+    description: "A collection of worship songs designed to accompany you wherever you go.",
+    version: "V1.2.9",
+    page: "apps/songs-of-worship-and-praise.html"
+  },
+
+  "notiva": {
+    name: "NØTIVA",
+    icon: "notiva-icon.png",
+    description: "Your offline music player. Your music, your experience.",
+    version: "Coming soon",
+    page: "apps/notiva.html"
+  }
+};
+
+const loading = document.getElementById("loading");
+const loggedOut = document.getElementById("logged-out");
+const libraryContent = document.getElementById("library-content");
+const account = document.getElementById("account");
+
+const savedList = document.getElementById("saved-list");
+const downloadsList = document.getElementById("downloads-list");
+
+let currentUser = null;
+let savedRecords = [];
+let downloadRecords = [];
+
+function showError(message) {
+  loading.classList.remove("hidden");
+  loading.classList.add("error");
+  loading.textContent = message;
+}
+
+function showEmpty(container, title, description) {
+  const box = document.createElement("div");
+  box.className = "empty";
+  box.innerHTML = `
+    <div class="symbol">◇</div>
+    <h3></h3>
+    <p></p>
+    <a class="explore-button" href="index.html#apps">Explore Apps</a>
+  `;
+  box.querySelector("h3").textContent = title;
+  box.querySelector("p").textContent = description;
+  container.appendChild(box);
+}
+
+function createAppCard(appId, record, isDownload) {
+  const app = apps[appId];
+  if (!app) return null;
+
+  const card = document.createElement("article");
+  card.className = "app-card";
+
+  const top = document.createElement("div");
+  top.className = "app-top";
+
+  const icon = document.createElement("img");
+  icon.className = "app-icon";
+  icon.src = app.icon;
+  icon.alt = app.name + " icon";
+
+  const details = document.createElement("div");
+  const name = document.createElement("div");
+  name.className = "app-name";
+  name.textContent = app.name;
+
+  const meta = document.createElement("div");
+  meta.className = "app-meta";
+  meta.textContent = isDownload
+    ? "Downloaded: " + new Date(record.downloaded_at).toLocaleString()
+    : app.version;
+
+  details.append(name, meta);
+  top.append(icon, details);
+
+  const description = document.createElement("p");
+  description.className = "app-description";
+  description.textContent = app.description;
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const open = document.createElement("a");
+  open.className = "action primary";
+  open.href = app.page;
+  open.textContent = "View App";
+
+  actions.append(open);
+
+  if (!isDownload) {
+    const remove = document.createElement("button");
+    remove.className = "action";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => removeSavedApp(appId));
+    actions.append(remove);
+  }
+
+  card.append(top, description, actions);
+  return card;
+}
+
+function renderSaved() {
+  savedList.replaceChildren();
+
+  if (!savedRecords.length) {
+    showEmpty(
+      savedList,
+      "Nothing saved yet",
+      "Explore KLYX HUB and save the applications you want to keep close."
+    );
+    return;
+  }
+
+  savedRecords.forEach(record => {
+    const card = createAppCard(record.app_id, record, false);
+    if (card) savedList.appendChild(card);
+  });
+}
+
+function renderDownloads() {
+  downloadsList.replaceChildren();
+
+  if (!downloadRecords.length) {
+    showEmpty(
+      downloadsList,
+      "No downloads recorded",
+      "Downloads you start through KLYX HUB while signed in will appear here."
+    );
+    return;
+  }
+
+  downloadRecords.forEach(record => {
+    const card = createAppCard(record.app_id, record, true);
+    if (card) downloadsList.appendChild(card);
+  });
+}
+
+async function removeSavedApp(appId) {
+  if (!currentUser) return;
+
+  const { error } = await client
+    .from("saved_apps")
+    .delete()
+    .eq("user_id", currentUser.id)
+    .eq("app_id", appId);
+
+  if (error) {
+    alert("Unable to remove this app. Please try again.");
+    console.error(error.message);
+    return;
+  }
+
+  savedRecords = savedRecords.filter(item => item.app_id !== appId);
+  renderSaved();
+}
+
+async function loadLibrary() {
+  const savedResult = await client
+    .from("saved_apps")
+    .select("app_id,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (savedResult.error) {
+    console.error(savedResult.error.message);
+    showError("Unable to load saved apps. Please refresh the page.");
+    return;
+  }
+
+  const downloadsResult = await client
+    .from("download_history")
+    .select("app_id,downloaded_at")
+    .eq("user_id", currentUser.id)
+    .order("downloaded_at", { ascending: false });
+
+  if (downloadsResult.error) {
+    console.error(downloadsResult.error.message);
+    showError("Unable to load download history. Please refresh the page.");
+    return;
+  }
+
+  savedRecords = savedResult.data || [];
+  downloadRecords = downloadsResult.data || [];
+
+  renderSaved();
+  renderDownloads();
+
+  loading.classList.add("hidden");
+  loggedOut.classList.add("hidden");
+  libraryContent.classList.remove("hidden");
+  account.classList.remove("hidden");
+
+  document.getElementById("account-email").textContent =
+    currentUser.email || "KLYX User";
+}
+
+async function initialise() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    showError("Unable to check your account. Please refresh the page.");
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  loading.classList.add("hidden");
+
+  if (!currentUser) {
+    loggedOut.classList.remove("hidden");
+    return;
+  }
+
+  await loadLibrary();
+}
+
+/* TABS */
+const savedTab = document.getElementById("saved-tab");
+const downloadsTab = document.getElementById("downloads-tab");
+const savedSection = document.getElementById("saved-section");
+const downloadsSection = document.getElementById("downloads-section");
+
+savedTab.addEventListener("click", () => {
+  savedTab.classList.add("active");
+  downloadsTab.classList.remove("active");
+  savedSection.classList.remove("hidden");
+  downloadsSection.classList.add("hidden");
+});
+
+downloadsTab.addEventListener("click", () => {
+  downloadsTab.classList.add("active");
+  savedTab.classList.remove("active");
+  downloadsSection.classList.remove("hidden");
+  savedSection.classList.add("hidden");
+});
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "INITIAL_SESSION") return;
+
+  currentUser = session?.user || null;
+
+  if (currentUser) {
+    initialise();
+  } else {
+    libraryContent.classList.add("hidden");
+    account.classList.add("hidden");
+    loggedOut.classList.remove("hidden");
+  }
+});
+
+initialise();
+</script>
+
+</body>
+</html>
